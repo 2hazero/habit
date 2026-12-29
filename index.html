@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>운동 습관 노트</title>
+<meta name="claude:search" content="운동과 스트레칭을 날마다 체크하고 메모, 시간·세트·강도, 컨디션을 남기는 개인용 운동 습관 기록 앱. 지난번 메모를 다시 보여 주고, 육상 트랙 그림으로 주간 목표를 표시하며, 달력과 메모 모아보기가 있다. 붉은 트랙과 초록 잔디 색. Workout log, habit tracker, exercise diary.">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="운동 습관">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#191312);--ink:light-dark(#241816,#f6ebe8);--sub:light-dark(#6d5a56,#bda9a4);--line:light-dark(#e6d9d6,#43322f);--soft:light-dark(#fbefec,#291d1b);--track:light-dark(#bd3a26,#8f2b1c);--red:light-dark(#bd3a26,#f58a76);--grass:light-dark(#26743f,#1f5c33);--g1:light-dark(#cfe8d5,#1d3b27);--g2:light-dark(#7fc294,#2c6b41);--g3:light-dark(#26743f,#6cc58a);--on3:light-dark(#fff,#10210f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.2}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);background:none;border-radius:8px;padding:6px 14px}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical;display:block}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+.in{max-width:1120px;margin:auto;padding-inline:max(4vw,16px)}
+.sub{color:var(--sub);font-size:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sp{justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--track);color:#fff;padding-block:24px 20px}
+header :focus-visible{outline-color:#fff}
+header button{border-color:#ffffff80}
+.top{display:grid;gap:8px 32px;align-items:center}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.1}
+#say{font-size:18px;margin:8px 0 14px}
+#lap{width:100%;max-width:440px;justify-self:center;display:block}
+#run{transition:stroke-dasharray .5s}
+#goal{font-weight:700;min-width:5.5em;text-align:center}
+.week{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr)) 44px;gap:4px;margin-top:12px;align-items:center}
+.week button{padding:4px 0;border-color:transparent;line-height:1.25;font-size:14px}
+.week b{display:block;font-size:18px}
+.week .on{background:#fff;color:#8f2b1c}
+.week [aria-pressed=true]{border:2px solid #fff;text-decoration:underline;text-underline-offset:3px}
+.week .on[aria-pressed=true]{box-shadow:0 0 0 3px #8f2b1c,0 0 0 5px #fff}
+@media(min-width:640px){.top{grid-template-columns:1fr 1.15fr}}
+@media(max-width:480px){.week{grid-template-columns:repeat(7,minmax(0,1fr))}.week .nav{display:none}}
+</style>
+<header><div class="in">
+ <div class="top"><div>
+  <h1>운동 습관 노트</h1><p id="say">기록을 불러오는 중이에요</p>
+  <div class="row"><span>주간 목표</span><button id="less" aria-label="목표 하루 줄이기">−</button><span id="goal">주 3일</span><button id="more" aria-label="목표 하루 늘리기">+</button></div>
+ </div>
+ <svg id="lap" viewBox="0 0 440 224" role="img" aria-label="주간 목표 진행">
+  <g fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2"><rect x="4" y="4" width="432" height="216" rx="108"/><rect x="20" y="20" width="400" height="184" rx="92"/><rect x="36" y="36" width="368" height="152" rx="76"/></g>
+  <rect x="52" y="52" width="336" height="120" rx="60" fill="var(--grass)" stroke="#fff" stroke-width="2"/>
+  <path id="run" d="M220 196H112A84 84 0 0 1 112 28H328A84 84 0 0 1 328 196Z" pathLength="100" fill="none" stroke="#fff" stroke-width="13" stroke-dasharray="0 101"/>
+  <path d="M220 173V220" stroke="#fff" stroke-width="4"/>
+  <text id="num" x="220" y="124" text-anchor="middle" fill="#fff" font-size="50" font-weight="700"></text>
+  <text id="rng" x="220" y="151" text-anchor="middle" fill="#fff" font-size="16"></text>
+ </svg></div>
+ <div class="week" id="week"></div>
+</div></header>
+
+<style>
+#note{background:var(--soft);padding-block:10px}
+main{display:grid;gap:40px 48px;padding-block:28px 56px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}}
+.face{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+#cond{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+#cond button{display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 4px}
+[aria-pressed=true].pick{background:var(--grass);border-color:var(--grass);color:#fff;font-weight:600}
+.ex{border-top:1px solid var(--line);padding-block:12px}
+.hd{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center}
+.ck{width:44px;height:44px;padding:0;border:2px solid var(--sub);border-radius:50%}
+.ck svg{width:24px;display:block;margin:auto;visibility:hidden;fill:none;stroke:#fff;stroke-width:3.5}
+.ck[aria-checked=true]{background:var(--grass);border-color:var(--grass)}.ck[aria-checked=true] svg{visibility:visible}
+.nm{font-weight:600;font-size:18px}
+.last{margin:8px 0 0 56px;padding:8px 12px;background:var(--soft);border-radius:8px;font-size:15px;white-space:pre-line}
+.last span{color:var(--sub);font-size:13px;display:block}
+.dt{margin:10px 0 0 56px;display:grid;gap:10px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dt label{font-size:14px;color:var(--sub)}.dt input,.dt textarea{color:var(--ink);font-size:16px}
+.int{display:flex;gap:6px}.int button{flex:1;padding-inline:4px}
+@media(max-width:480px){.last,.dt{margin-left:0}}
+</style>
+<div id="note" role="status" hidden><div class="in row sp"><span id="noteT"></span><button id="retry" hidden>다시 저장</button></div></div>
+<main class="in">
+<section id="rec" inert>
+ <div class="row sp"><h2 id="day"></h2><button id="today">오늘로</button></div>
+ <p style="margin-top:18px;font-weight:600">컨디션</p>
+ <div id="cond"></div>
+ <input id="cnote" maxlength="200" aria-label="컨디션 한 줄" placeholder="한 줄 남기기 (선택)">
+ <div class="row sp" style="margin:26px 0 8px"><p style="font-weight:600">운동과 스트레칭</p><button id="edit">목록 편집</button></div>
+ <div id="list"></div>
+</section>
+
+<style>
+#cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr)) 36px;gap:4px;margin-top:12px;text-align:center}
+#cal>span{font-size:13px;color:var(--sub);align-self:center}
+#cal button{padding:3px 0;min-height:52px;border-color:transparent;display:flex;flex-direction:column;align-items:center;line-height:1.3;font-size:15px}
+#cal .l1{background:var(--g1)}#cal .l2{background:var(--g2);color:light-dark(#10210f,#fff)}#cal .l3{background:var(--g3);color:var(--on3)}
+#cal .face{width:20px;height:20px}
+#cal .t{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#cal [aria-pressed=true]{border:2px solid var(--red)}
+#cal .ok{color:var(--red);font-weight:700}
+#sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 32px;border-block:1px solid var(--line);padding-block:14px}
+#sum b{display:block;font-size:24px;line-height:1.25}
+#memos button{display:block;width:100%;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;white-space:pre-line}
+#memos span{display:block;font-size:13px;color:var(--sub)}
+</style>
+<section>
+ <div class="row sp"><h2 id="mon"></h2><div class="row"><button id="mp" aria-label="이전 달">‹</button><button id="mn" aria-label="다음 달">›</button></div></div>
+ <div id="cal"></div>
+ <p class="sub" style="margin-top:8px">색이 진할수록 운동을 여러 개 한 날이에요. 오른쪽 숫자는 그 주에 운동한 날 수이고, 목표를 채우면 붉게 바뀝니다.</p>
+ <div id="sum"></div>
+ <div class="row sp"><h2>메모 모아보기</h2><select id="mf" aria-label="운동별로 보기" style="width:auto;max-width:100%"></select></div>
+ <div id="memos" style="margin-top:12px"></div>
+<h2 style="margin-top:36px">백업</h2>
+ <p class="sub" style="margin:6px 0 12px">기록은 내 Firebase에 저장돼요. 가끔 파일로도 저장해 두면 안전합니다.</p>
+ <div class="row"><button id="bout">백업 파일 저장</button><button id="bin">백업 불러오기</button><input id="bf" type="file" accept=".json,application/json" hidden></div>
+ <p class="row sp sub" style="margin-top:20px"><span id="who"></span><button id="out">로그아웃</button></p>
+</section>
+</main>
+
+<style>
+dialog{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));max-height:88vh;padding:20px;overflow:auto}
+dialog::backdrop{background:#0008}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 104px 44px 64px;gap:6px;margin-bottom:8px}.it button{padding:0}
+@media(max-width:480px){.it{grid-template-columns:minmax(0,1fr) 44px 64px;padding-bottom:10px}.it input{grid-column:1/-1}}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:420px;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 8px 8px 16px}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><div class="row sp" style="margin-bottom:14px"><h2 id="dt">운동 목록</h2><button id="close">닫기</button></div>
+ <div id="items"></div>
+ <form id="add" class="row" style="margin-top:16px;flex-wrap:nowrap"><input id="nn" maxlength="40" placeholder="새 운동 이름" aria-label="새 운동 이름" required><select id="nk" aria-label="종류" style="width:104px;flex:none"></select><button style="flex:none">추가</button></form>
+ <div id="hid" style="margin-top:20px"></div>
+ <p class="sub" style="margin-top:14px">숨겨도 지난 기록은 달력과 메모에 그대로 남아요.</p>
+</dialog>
+<div id="toast" class="row sp" role="status" hidden><span></span><button style="border-color:currentColor">되돌리기</button></div>
+
+<style>
+#gate{position:fixed;inset:0;background:var(--track);color:#fff;display:grid;place-content:center;justify-items:center;gap:16px;padding:24px;text-align:center;z-index:5}
+#gate p{max-width:32em}#gate button{background:#fff;color:#241816;border:0;font-weight:600;padding-inline:24px}#gate :focus-visible{outline-color:#fff}
+</style>
+<div id="gate"><p style="font-size:34px;font-weight:700;line-height:1.1">운동 습관 노트</p><p id="gt" role="status">불러오는 중이에요</p><button id="gin" hidden>구글로 로그인</button></div>
+<script>
+// Firebase 연결. 설정값은 옆 파일 firebase-config.js에서 읽습니다.
+{
+const V='https://www.gstatic.com/firebasejs/13.5.1/',$=i=>document.getElementById(i),gate=(t,b)=>{$('gate').hidden=false;$('gt').textContent=t;$('gin').hidden=!b};
+const boot=(async()=>{
+ let txt='';try{const q=await fetch('firebase-config.js',{cache:'no-cache'});if(q.ok)txt=await q.text()}catch{}
+ const c={};for(const m of txt.matchAll(/\b(apiKey|authDomain|projectId|storageBucket|messagingSenderId|appId)["']?\s*:\s*["'`]([^"'`]+)/g))c[m[1]]=m[2];
+ if(!c.apiKey||!c.projectId||!c.authDomain){gate('Firebase 설정값을 찾지 못했어요. index.html과 같은 곳에 firebase-config.js 파일이 있는지, 그 안에 firebaseConfig 내용을 붙여 넣었는지 확인해 주세요.');return new Promise(()=>{})}
+ let A,U,F;try{[A,U,F]=await Promise.all(['app','auth','firestore'].map(n=>import(V+'firebase-'+n+'.js')))}catch{gate('인터넷에 연결되어 있지 않아요. 연결한 뒤 새로고침해 주세요.');return new Promise(()=>{})}
+ const app=A.initializeApp(c),auth=U.getAuth(app);auth.languageCode='ko';
+ const fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})});
+ const why=e=>({'auth/unauthorized-domain':'Firebase의 승인된 도메인에 '+location.hostname+' 을(를) 추가해 주세요.','auth/operation-not-allowed':'Firebase Authentication에서 Google 로그인을 사용 설정해 주세요.','auth/configuration-not-found':'Firebase Authentication에서 Google 로그인을 사용 설정해 주세요.','auth/popup-blocked':'로그인 창이 막혔어요. 팝업을 허용한 뒤 다시 눌러 주세요.','auth/popup-closed-by-user':'로그인 창이 닫혔어요. 다시 눌러 주세요.','auth/cancelled-popup-request':'로그인 창이 닫혔어요. 다시 눌러 주세요.','auth/network-request-failed':'인터넷 연결을 확인하고 다시 눌러 주세요.'}[e.code]||'로그인하지 못했어요 ('+(e.code||'알 수 없는 오류')+')');
+ $('gin').onclick=()=>U.signInWithPopup(auth,new U.GoogleAuthProvider()).catch(e=>gate(why(e),true));
+ const user=await new Promise(ok=>U.onAuthStateChanged(auth,u=>{if(u){$('gate').hidden=true;$('who').textContent=u.email||'';ok(u)}else gate('로그인하면 휴대폰과 컴퓨터에서 같은 기록을 볼 수 있어요.',true)}));
+ $('out').onclick=async()=>{dispatchEvent(new Event('pagehide'));await U.signOut(auth);location.reload()};
+ return{F,fs,id:user.uid}})();
+const path=p=>p.replace(/^data\//,'').replace('/lists/days','/days').replace(/\/settings$/,'/app/settings');
+const wrap=d=>({id:d.id,exists:d.exists(),data:()=>d.data(),metadata:d.metadata}),M={includeMetadataChanges:true};
+const db=boot.then(({F,fs})=>{
+ const doc=p=>{const q=F.doc(fs,path(p));return{set:v=>F.setDoc(q,v),delete:()=>F.deleteDoc(q),onSnapshot:(f,e)=>F.onSnapshot(q,M,x=>f(wrap(x)),e)}};
+ const collection=p=>{let q=F.collection(fs,path(p));const o={doc:i=>doc(p+'/'+i),orderBy(k,d){q=F.query(q,F.orderBy(k,d));return o},limit(n){q=F.query(q,F.limit(n));return o},onSnapshot:(f,e)=>F.onSnapshot(q,M,x=>f({docs:x.docs.map(wrap),metadata:x.metadata}),e)};return o};
+ return{doc,collection}});
+window.claude={use:n=>n==='db'?db:boot.then(b=>({id:async()=>b.id}))};
+
+// 백업
+const say=t=>{const b=$('toast');b.hidden=false;b.firstChild.textContent=t;b.lastChild.hidden=true;setTimeout(()=>{b.hidden=true;b.lastChild.hidden=false},6000)};
+$('bout').onclick=async()=>{try{const{F,fs,id}=await boot,days={};(await F.getDocs(F.collection(fs,'users/'+id+'/days'))).forEach(x=>days[x.id]=x.data());
+ const st=(await F.getDoc(F.doc(fs,'users/'+id+'/app/settings'))).data()||null,d=new Date(),n=[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'),a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({app:'habit-note',settings:st,days},null,1)],{type:'application/json'}));a.download='운동습관_백업_'+n+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}catch{say('백업 파일을 만들지 못했어요. 인터넷 연결을 확인해 주세요.')}};
+$('bin').onclick=()=>$('bf').click();
+$('bf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let b;
+ try{b=JSON.parse(await f.text());if(b.app!=='habit-note'||!b.days)throw 0}catch{say('이 파일은 불러오지 못했어요. 이 앱의 백업 파일인지 확인해 주세요.');return}
+ try{const{F,fs,id}=await boot,L=Object.entries(b.days).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object');
+  if(Array.isArray(b.settings?.list)&&b.settings.goal>=1&&b.settings.goal<=7)await F.setDoc(F.doc(fs,'users/'+id+'/app/settings'),b.settings);
+  for(let i=0;i<L.length;i+=400){const w=F.writeBatch(fs);for(const[k,v]of L.slice(i,i+400))w.set(F.doc(fs,'users/'+id+'/days/'+k),{...v,date:k,ex:v.ex||{}});await w.commit()}
+  say(L.length+'일의 기록을 불러왔어요')}catch{say('기록을 저장하지 못했어요. Firebase 보안 규칙을 확인해 주세요.')}};
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),W='월화수목금토일',P=n=>String(n).padStart(2,'0');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ymd=d=>d.getFullYear()+'-'+P(d.getMonth()+1)+'-'+P(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const wi=s=>(pd(s).getDay()+6)%7,mon=s=>add(s,-wi(s)),md=s=>{const d=pd(s);return d.getMonth()+1+'월 '+d.getDate()+'일'};
+const now=()=>ymd(new Date());
+const KIND={stretch:['스트레칭',[['min','시간(분)']]],cardio:['유산소',[['min','시간(분)'],['km','거리(km)']]],strength:['근력',[['sets','세트'],['reps','횟수'],['kg','무게(kg)']]]};
+const INT=['가볍게','적당히','힘들게'],COND=['피곤함','보통','좋음'];
+const face=n=>`<svg class="face" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11.5"/><path d="M10 11v.5M18 11v.5M9 ${[19.5,18,16.5][n-1]}Q14 ${[14.5,18,22.5][n-1]} 19 ${[19.5,18,16.5][n-1]}"/></svg>`;
+let conf={goal:3,list:[{id:'stretch',name:'전신 스트레칭',kind:'stretch'},{id:'neck',name:'목·어깨 스트레칭',kind:'stretch'},{id:'walk',name:'걷기',kind:'cardio'},{id:'strength',name:'근력 운동',kind:'strength'}]};
+let days={},tod=now(),sel=tod,ym=tod.slice(0,7),open=null,filt='',ready=false,lost=false;
+let col=null,cref=null;const dirty=new Set(),busy=new Set();let tm,failed=false;
+const E=(d,id)=>days[d]?.ex?.[id],cnt=d=>Object.keys(days[d]?.ex||{}).length;
+const wk=d=>{const m=mon(d);let n=0;for(let i=0;i<7;i++)if(cnt(add(m,i)))n++;return n};
+const past=(id,ok)=>{const k=Object.keys(days).filter(d=>d<sel&&days[d].ex?.[id]&&ok(days[d].ex[id])).sort().pop();return k&&[k,days[k].ex[id]]};
+const nameOf=id=>conf.list.find(x=>x.id===id)?.name||'지운 운동';
+const brief=e=>[e.min&&e.min+'분',e.km&&e.km+'km',e.sets&&e.sets+'세트',e.reps&&e.reps+'회',e.kg&&e.kg+'kg',e.int&&INT[e.int-1]].filter(Boolean).join(' · ');
+
+// ---- 저장: 문서마다 한 번에 하나씩
+function note(t,r){$('note').hidden=!t;$('noteT').textContent=t||'';$('retry').hidden=!r}
+function touch(k){dirty.add(k);clearTimeout(tm);tm=setTimeout(flush,600)}
+function flush(){if(!ready||!col)return;for(const k of[...dirty])if(!busy.has(k))save(k)}
+async function save(k){busy.add(k);dirty.delete(k);let ok=true;
+ try{if(k==='conf')await cref.set(JSON.parse(JSON.stringify(conf)));
+  else{const d=days[k];if(d)await col.doc(k).set(JSON.parse(JSON.stringify(d)));else await col.doc(k).delete()}
+ }catch(e){ok=false;dirty.add(k);failed=true;note(e?.code==='quota_exceeded'?'저장 공간이 가득 차서 저장하지 못했어요.':'방금 기록을 저장하지 못했어요. 이 화면을 닫지 말고 다시 저장해 주세요.',true)}
+ busy.delete(k);
+ if(ok){if(failed&&!dirty.size){failed=false;note('')}if(dirty.has(k)&&!failed)save(k)}}
+function day(){return days[sel]??={date:sel,ex:{}}}
+function changed(){const d=days[sel];if(d&&!Object.keys(d.ex||{}).length&&!d.cond&&!d.note)delete days[sel];touch(sel);side()}
+
+// ---- 그리기
+function head(){const n=wk(sel),g=conf.goal,m=mon(sel),cur=m===mon(tod);
+ $('goal').textContent='주 '+g+'일';$('less').disabled=!ready||g<=1;$('more').disabled=!ready||g>=7;
+ $('num').textContent=n+' / '+g+'일';$('rng').textContent=cur?'이번 주':md(m)+' ~ '+md(add(m,6));
+ $('run').setAttribute('stroke-dasharray',Math.min(100,n/g*100)+' 101');
+ if(ready)$('say').textContent=n>=g?(cur?'이번 주 목표를 채웠어요':'목표를 채운 주예요'):cur?(n?'목표까지 '+(g-n)+'일 남았어요':'이번 주 첫 운동을 기록해 보세요'):n+'일 운동한 주예요';
+ $('week').innerHTML=`<button class="nav" data-go="${add(sel,-7)}" aria-label="이전 주">‹</button>`+[...W].map((w,i)=>{const d=add(m,i);return`<button data-go="${d}" class="${cnt(d)?'on':''}" aria-pressed="${d===sel}" ${d>tod?'disabled':''} aria-label="${md(d)} ${w}요일${cnt(d)?', 운동함':''}">${w}<b>${pd(d).getDate()}</b></button>`}).join('')+`<button class="nav" data-go="${add(sel,7)>tod?tod:add(sel,7)}" ${cur?'disabled':''} aria-label="다음 주">›</button>`}
+function rec(){const d=days[sel];
+ $('day').textContent=md(sel)+' '+W[wi(sel)]+'요일'+(sel===tod?', 오늘':'');$('today').hidden=sel===tod;
+ $('cond').innerHTML=COND.map((c,i)=>`<button class="pick" data-c="${i+1}" aria-pressed="${d?.cond===i+1}">${face(i+1)}${c}</button>`).join('');
+ $('cnote').value=d?.note||'';
+ $('list').innerHTML=conf.list.filter(x=>!x.hidden||E(sel,x.id)).map(x=>{
+  const e=E(sel,x.id),o=e&&open===x.id,l=past(x.id,v=>v.memo),p=past(x.id,v=>brief(v)),i=esc(x.id);
+  return`<div class="ex" data-id="${i}"><div class="hd"><button class="ck" role="checkbox" aria-checked="${!!e}" aria-label="${esc(x.name)}"><svg viewBox="0 0 24 24"><path d="M5 12.5l5 5L19 7"/></svg></button><div><div class="nm">${esc(x.name)}</div><div class="sub">${e?esc(brief(e)||'완료'):p?'지난번 '+esc(brief(p[1])):KIND[x.kind]?.[0]||''}</div></div>${e?`<button class="tg" aria-expanded="${!!o}">${o?'접기':'기록'}</button>`:''}</div>`+
+  (l?`<div class="last"><span>지난 메모, ${md(l[0])}</span>${esc(l[1].memo)}</div>`:'')+
+  (o?`<div class="dt"><div class="nums">${(KIND[x.kind]||KIND.stretch)[1].map(([k,t])=>`<label>${t}<input id="f-${i}-${k}" data-f="${k}" type="number" inputmode="decimal" min="0" step="any" value="${esc(e[k])}" placeholder="${esc(p?.[1][k])}"></label>`).join('')}</div><div class="int" role="group" aria-label="강도">${INT.map((t,n)=>`<button class="pick" data-i="${n+1}" aria-pressed="${e.int===n+1}">${t}</button>`).join('')}</div>${p?`<button class="same">지난번과 같게 채우기 (${esc(brief(p[1]))})</button>`:''}<label>메모<textarea id="f-${i}-memo" data-f="memo" rows="2" maxlength="2000" placeholder="다음에 기억할 것">${esc(e.memo)}</textarea></label></div>`:e?.memo?`<p style="margin:8px 0 0 56px;white-space:pre-line">${esc(e.memo)}</p>`:'')+'</div>'}).join('')||'<p class="sub">목록이 비어 있어요. 목록 편집에서 운동을 추가해 주세요.</p>'}
+function cal(){const[y,m]=ym.split('-').map(Number),end=ymd(new Date(y,m,0));$('mon').textContent=y+'년 '+m+'월';$('mn').disabled=ym>=tod.slice(0,7);
+ let h=[...W].map(w=>`<span>${w}</span>`).join('')+'<span>주간</span>',n=0,min=0;const by={};
+ for(let s=mon(ym+'-01');s<=end;s=add(s,7)){for(let i=0;i<7;i++){const d=add(s,i);if(d.slice(0,7)!==ym){h+='<span></span>';continue}
+   const c=cnt(d),k=days[d]?.cond;if(c)n++;for(const[id,e]of Object.entries(days[d]?.ex||{})){by[id]=(by[id]||0)+1;min+=+e.min||0}
+   h+=`<button data-go="${d}" class="${c?'l'+Math.min(3,c):''} ${d===tod?'t':''}" aria-pressed="${d===sel}" ${d>tod?'disabled':''} aria-label="${md(d)}, 운동 ${c}개${k?', 컨디션 '+COND[k-1]:''}">${pd(d).getDate()}${COND[k-1]?face(k):''}</button>`}
+  const w=wk(s);h+=`<span class="${w>=conf.goal?'ok':''}">${w||''}</span>`}
+ $('cal').innerHTML=h;const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];
+ $('sum').innerHTML=`<div><b>${n}일</b><span class="sub">운동한 날</span></div><div><b>${Math.round(min)}분</b><span class="sub">기록한 시간</span></div><div><b style="font-size:18px;line-height:30px">${top?esc(nameOf(top[0])):'아직 없음'}</b><span class="sub">${top?'가장 많이 함, '+top[1]+'번':'가장 많이 한 운동'}</span></div>`}
+function memos(){const all=[];for(const d of Object.keys(days).sort().reverse())for(const[id,e]of Object.entries(days[d].ex||{}))if(e.memo)all.push([d,id,e]);
+ const ids=conf.list.map(x=>x.id);if(!ids.includes(filt))filt='';
+ $('mf').innerHTML='<option value="">전체</option>'+conf.list.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');$('mf').value=filt;
+ const a=all.filter(x=>!filt||x[1]===filt);
+ $('memos').innerHTML=a.slice(0,60).map(([d,id,e])=>`<button data-go="${esc(d)}"><span>${md(d)}, ${esc(nameOf(id))}${brief(e)?', '+esc(brief(e)):''}</span>${esc(e.memo)}</button>`).join('')||'<p class="sub">운동을 체크하고 남긴 메모가 여기에 모여요.</p>'}
+function side(){head();cal();memos()}
+function all(){side();rec()}
+function go(d){if(d>tod)return;sel=d;ym=d.slice(0,7);open=null;all()}
+let tt;function toast(t,undo){const b=$('toast');b.hidden=false;b.firstChild.textContent=t;b.lastChild.onclick=()=>{b.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,7000)}
+
+// ---- 조작
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-go]');if(!b)return;const m=b.closest('#memos,#cal');go(b.dataset.go);if(m&&innerWidth<900)$('rec').scrollIntoView();else document.querySelector(`#${m?.id==='cal'?'cal':'week'} [aria-pressed=true]`)?.focus({preventScroll:true})});
+$('today').onclick=()=>go(tod);
+const goal=n=>{conf={...conf,goal:Math.max(1,Math.min(7,conf.goal+n))};touch('conf');side()};
+$('less').onclick=()=>goal(-1);$('more').onclick=()=>goal(1);
+$('cond').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const d=day(),c=+b.dataset.c;if(d.cond===c)delete d.cond;else d.cond=c;changed();rec();$('cond').children[c-1].focus()};
+$('cnote').oninput=ev=>{const d=day();if(ev.target.value)d.note=ev.target.value;else delete d.note;changed()};
+$('list').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const id=b.closest('.ex').dataset.id,at=sel;let q='.ck';
+ if(b.matches('.ck')){const e=E(sel,id);if(e){delete days[sel].ex[id];if(open===id)open=null;changed();if(brief(e)||e.memo)toast(nameOf(id)+' 기록을 지웠어요',()=>{(days[at]??={date:at,ex:{}}).ex[id]=e;touch(at);all()})}else{const d=day();(d.ex??={})[id]={};open=id;changed()}}
+ else if(b.matches('.tg')){open=open===id?null:id;q='.tg'}
+ else if(b.dataset.i){const e=E(sel,id),n=+b.dataset.i;if(e.int===n)delete e.int;else e.int=n;changed();q=`[data-i="${n}"]`}
+ else if(b.matches('.same')){const{memo,...r}=past(id,v=>brief(v))[1];Object.assign(E(sel,id),r);changed();q='.same'}
+ rec();[...$('list').children].find(x=>x.dataset.id===id)?.querySelector(q)?.focus({preventScroll:true})};
+$('list').oninput=ev=>{const f=ev.target.dataset.f;if(!f)return;const r=ev.target.closest('.ex'),e=E(sel,r.dataset.id);if(!e)return;const v=ev.target.value;
+ if(f==='memo'){if(v.trim())e.memo=v;else delete e.memo}else if(+v>0)e[f]=+v;else delete e[f];
+ r.querySelector('.sub').textContent=brief(e)||'완료';changed()};
+const step=n=>{const[y,m]=ym.split('-').map(Number);ym=ymd(new Date(y,m-1+n,1)).slice(0,7);cal()};
+$('mp').onclick=()=>step(-1);$('mn').onclick=()=>step(1);$('mf').onchange=ev=>{filt=ev.target.value;memos()};$('retry').onclick=()=>{note('저장하는 중이에요');flush()};
+
+// ---- 목록 편집
+const opts=k=>Object.entries(KIND).map(([v,[t]])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('');$('nk').innerHTML=opts('stretch');
+function items(){const vis=conf.list.filter(x=>!x.hidden),h=conf.list.filter(x=>x.hidden);
+ $('items').innerHTML=vis.map((x,i)=>`<div class="it" data-id="${esc(x.id)}"><input value="${esc(x.name)}" maxlength="40" aria-label="이름"><select aria-label="종류">${opts(x.kind)}</select><button data-a="up" aria-label="${esc(x.name)} 위로" ${i?'':'disabled'}>↑</button><button data-a="hide">숨기기</button></div>`).join('');
+ $('hid').innerHTML=h.length?'<p style="font-weight:600">숨긴 운동</p>'+h.map(x=>`<div class="row sp" data-id="${esc(x.id)}"><span>${esc(x.name)}</span><button data-a="show">다시 쓰기</button></div>`).join(''):''}
+const put=l=>{conf={...conf,list:l};touch('conf');all()};
+$('edit').onclick=()=>{items();$('dlg').showModal()};$('close').onclick=()=>$('dlg').close();
+$('dlg').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const id=b.closest('[data-id]').dataset.id,l=conf.list.map(x=>({...x})),i=l.findIndex(x=>x.id===id);
+ if(b.dataset.a==='up'){let j=i-1;while(j>0&&l[j].hidden)j--;[l[i],l[j]]=[l[j],l[i]]}else if(b.dataset.a==='hide')l[i].hidden=true;else delete l[i].hidden;put(l);items()});
+$('items').onchange=ev=>{const id=ev.target.closest('.it').dataset.id,v=ev.target.value.trim();if(!v){items();return}put(conf.list.map(x=>x.id===id?{...x,[ev.target.tagName==='SELECT'?'kind':'name']:v}:x))};
+$('add').onsubmit=ev=>{ev.preventDefault();const n=$('nn').value.trim();if(!n)return;put([...conf.list,{id:'x'+Date.now().toString(36),name:n,kind:$('nk').value}]);$('nn').value='';items();$('nn').focus()};
+
+// ---- 불러오기
+const typing=()=>$('rec').contains(document.activeElement)&&/INPUT|TEXTAREA/.test(document.activeElement.tagName);
+const hold=k=>dirty.has(k)||busy.has(k);
+let gotD=false,gotC=false,limit;
+function got(){if(ready||!gotD||!gotC)return;ready=true;clearTimeout(limit);note('');$('rec').inert=false;all();if(dirty.size)flush()}
+function dead(e){lost=true;clearTimeout(limit);$('rec').inert=true;ready=false;head();$('say').textContent='기록에 연결할 수 없어요';note(e?.code==='permission-denied'?'Firebase가 접근을 막고 있어요. Firestore의 보안 규칙을 게시했는지 확인하고 새로고침해 주세요.':'저장된 기록에 연결하지 못했어요. 페이지를 새로 열어 주세요.')}
+async function start(s){
+ if(s?.sel){sel=s.sel;ym=s.ym;open=s.open;for(const[k,v]of Object.entries(s.pend||{})){if(k==='conf')conf=v;else if(v)days[k]=v;else delete days[k];dirty.add(k)}$('nn').value=s.nn||''}
+ all();
+ limit=setTimeout(()=>{$('say').textContent='아직 불러오지 못했어요';note('아직 연결하지 못했어요. 인터넷 연결과 Firestore 데이터베이스를 만들었는지 확인해 주세요.')},10000);
+ let db=null,id=null;try{db=await window.claude?.use('db');const u=await window.claude?.use('user');id=await u?.id()}catch{}
+ if(!db||!id){clearTimeout(limit);ready=true;$('rec').inert=false;all();note('이 브라우저가 저장을 막고 있어요. 시크릿 창이 아닌 일반 창에서 열어 주세요.');return}
+ const base='data/users/'+id;col=db.collection(base+'/lists/days');cref=db.doc(base+'/settings');
+ cref.onSnapshot(n=>{if(n.exists&&!hold('conf')){const v=n.data();if(Array.isArray(v.list)){const same=JSON.stringify(v)===JSON.stringify(conf);conf=JSON.parse(JSON.stringify(v));if(!same){side();if(!typing())rec();if($('dlg').open&&!$('dlg').contains(document.activeElement))items()}}}
+  if(!n.metadata.fromCache){gotC=true;got()}},dead);
+ col.orderBy('date','desc').limit(1000).onSnapshot(n=>{const was=JSON.stringify(days[sel]),next={};for(const d of n.docs)if(/^\d{4}-\d\d-\d\d$/.test(d.id))next[d.id]=JSON.parse(JSON.stringify(d.data()));
+  for(const k of new Set([...dirty,...busy]))if(k!=='conf'){if(days[k])next[k]=days[k];else delete next[k]}
+  if(typing()&&days[sel])next[sel]=days[sel];
+  days=next;side();if(JSON.stringify(days[sel])!==was&&!typing())rec();if(!n.metadata.fromCache){gotD=true;got()}},dead)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();return}const t=now();if(t!==tod){const f=sel===tod;tod=t;if(f)go(t);else all()}});
+addEventListener('pagehide',flush);
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({sel,ym,open,nn:$('nn').value,pend:Object.fromEntries([...new Set([...dirty,...busy])].map(k=>[k,k==='conf'?conf:days[k]||null]))}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
